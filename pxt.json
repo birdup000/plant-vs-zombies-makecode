@@ -1,0 +1,10 @@
+{
+    "name": "plant-vs-zombies",
+    "dependencies": {
+        "device": "*"
+    },
+    "license": "MIT",
+    "installation": {
+        "preferredEditor": "tsprj"
+    }
+}
