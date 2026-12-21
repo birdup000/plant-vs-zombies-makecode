@@ -1,8 +1,8 @@
 // Plants vs Zombies - faithful clone for MakeCode Arcade (160x120)
 // Arcade 16-color palette:
-//  0 black/transparent  1 white   2 red    3 pink    4 orange  5 yellow
-//  6 teal(CYAN - never use for lawn) 7 green  8 blue  9 cyan  a purple b mauve
-//  c darkpurple         d beige   e brown  f black
+//  0 black    1 white     2 maroon    3 red       4 orange   5 yellow
+//  6 teal(ice only - NEVER lawn)  7 green  8 dark blue  9 purple
+//  a brown    b light gray  c medium gray  d pink  e peach/tan  f dark green
 // NOTE: in `img` literals '.' = transparent; digits/letters pick colors.
 
 enum SeedPacket { Sunflower, Peashooter, Wallnut, Snowpea, Cherry, Shovel }
@@ -75,46 +75,49 @@ let frameTick = 0
 let fxList: any[] = []
 
 // ---------- sprite art ( '.' = transparent ) ----------
+// Palette: 0 black 1 white 2 maroon 3 red 4 orange 5 yellow 6 teal(ice)
+//  7 green 8 dark blue 9 purple a brown b light gray c medium gray
+//  d pink e peach/tan f dark green
 
 function imgSunflower(): Image {
     return img`
-....5.5.5....
+..5...5...5..
 ...5555555...
 ..555555555..
-.55eeeeee55..
-.55e0ee0e55..
-.54eeeeee45..
-.44ee00ee44..
-..44eeee44...
-...44ee44....
-....4444.....
-.....77......
-.0770..0770..
-..77....77...
-.....77......
-.....77......
-.....77......
+.555aaaaa555.
+555aa0a0aa555
+555aa0a0aa555
+555aaaaaaa555
+555aa222aa555
+.555aaaaa555.
+..555555555..
+...5.5.5.5...
+......7......
+.7....7....7.
+.77..777..77.
+..77..7..77..
+......7......
 `
 }
 
 function imgSunflowerAlt(): Image {
     return img`
-....5.5.5....
-...5555555...
+.5...5...5...
 ..555555555..
-.55eeeeee55..
-.55e0ee0e55..
-.54eeeeee45..
-.44e0000e44..
-..44eeee44...
-...44ee44....
-....5445.....
-.....77......
-.0770..0770..
-..77....77...
-.....77......
-.....77......
-.....77......
+.55555555555.
+5555aaaaa5555
+555aa0a0aa555
+555aa0a0aa555
+555aaaaaaa555
+555aa222aa555
+5555aaaaa5555
+.55555555555.
+..5.5.5.5.5..
+......7......
+.7....7....7.
+.77..777..77.
+..77..7..77..
+......7......
 `
 }
 
@@ -123,58 +126,58 @@ function imgPeashooter(): Image {
 ...00000.....
 ..0777770....
 .071777770...
-.071777700000
-.077777770220
-.077777770000
+.07777777000.
+.07777770220.
+.07777777000.
 .077777770...
-..07770......
+..0777770....
+...00700.....
+....070......
+....070......
 ...0770......
-....070......
-....070......
-...0070......
-..07770......
-.0777770.....
-.0007770.....
-....00.......
+..077770.....
+.07777770....
+.00777700....
+...00000.....
 `
 }
 
 function imgSnowpea(): Image {
     return img`
 ...00000.....
-..0999990....
-.091999990...
-.091999900000
-.099999990880
-.099999990000
-.099999990...
-..09990......
-...0990......
-....090......
-....090......
-...0090......
-..09990......
-.0999990.....
-.0099900.....
-....00.......
+..0616660....
+.061666660...
+.06666666000.
+.06666660880.
+.06666666000.
+.066666660...
+..0666660....
+...00700.....
+....070......
+....070......
+...0770......
+..077770.....
+.07777770....
+.00777700....
+...00000.....
 `
 }
 
 function imgWallnut(): Image {
     return img`
 ....00000....
-..00eeeee00..
-.0eeddddde0..
-0eedddeeeee0.
-0edeeeeeeee0.
-0eee0ee0eee0.
-0eee0ee0eee0.
-0eeeeeeeeee0.
-0eee0000eee0.
-0eeeee0eeee0.
-0eeeeeeeeee0.
-.0eeeeeeee0..
-..00eeee00...
+..00aaaaa00..
+.0aaeeeeaaa0.
+0aaeeeeaaaaa0
+0aaeeeeaaaaa0
+0aaaa0a0aaaa0
+0aaaa0a0aaaa0
+0aaaa000aaaa0
+0aaaaaaaaaa0.
+0aaaaaaaaaa0.
+.0aaaaaaaaa0.
+..00aaaaa00..
+...00aaa00...
 ....00000....
 .....000.....
 `
@@ -183,18 +186,18 @@ function imgWallnut(): Image {
 function imgWallnutCracked(): Image {
     return img`
 ....00000....
-..00eee0e00..
-.0eedd0dde0..
-0eedd0eeeeee0
-0edeee0eeee0.
-0eee0ee0eee0.
-0eee0ee0eee0.
-0eeeeeeeeee0.
-0eeee00eeee0.
-0eee0ee0eee0.
-0eeeeeeeeee0.
-.0eeeeeeee0..
-..00eeee00...
+..00aa0aa00..
+.0aaeee0aaa0.
+0aaeeee0aaaa0
+0aaeeee0aaaa0
+0aaaa0a0aaaa0
+0aaaa0a0aaaa0
+0aaa00000aaa0
+0aaaaaaaa0aa0
+0aaaaaaaaaa0.
+.0aaaaaaaaa0.
+..00aaaaa00..
+...00aaa00...
 ....00000....
 .....000.....
 `
@@ -204,18 +207,18 @@ function imgCherryA(): Image {
     return img`
 ......0......
 .....070.....
-.....070.....
 ....07770....
 ...070.070...
 ..070...070..
 ..000...000..
-.022220022220
-0212200022120
-0222200022220
-0222200022220
-0222200022220
-.02220002220.
+.033330033330
+0313300033130
+0333300033330
+0333300033330
+0233300033320
+.02330003320.
 ..000...000..
+.............
 .............
 `
 }
@@ -223,7 +226,6 @@ function imgCherryA(): Image {
 function imgCherryB(): Image {
     return img`
 ......0......
-.....070.....
 .....070.....
 ....07770....
 ...070.070...
@@ -233,38 +235,39 @@ function imgCherryB(): Image {
 0454400044540
 0444400044440
 0444400044440
-0444400044440
-.04440004440.
+0244400044420
+.02440004420.
 ..000...000..
+.............
 .............
 `
 }
 
 function imgSun(): Image {
     return img`
-....4....
-.4.555.4.
-..45554..
-.4515554.
-445555544
-.4455544.
-..45554..
-.4.555.4.
-....4....
+4...5...4
+.5.555.5.
+..55555..
+451555154
+.5551555.
+451555154
+..55555..
+.5.555.5.
+4...5...4
 `
 }
 
 function imgSunAlt(): Image {
     return img`
-....4....
-.4.555.4.
-..45554..
-.4551554.
-445555544
-.4455544.
-..45554..
-.4.555.4.
-....4....
+.4..5..4.
+4.55555.4
+.5555555.
+..51515..
+555151555
+..51515..
+.5555555.
+4.55555.4
+.4..5..4.
 `
 }
 
@@ -279,9 +282,9 @@ function imgPea(): Image {
 
 function imgSnowPea(): Image {
     return img`
-.99.
-9199
-.99.
+.66.
+6166
+.66.
 ....
 `
 }
@@ -289,42 +292,42 @@ function imgSnowPea(): Image {
 function imgZombieA(): Image {
     return img`
 ............
+..000000....
+.0eeeeee0...
+.0e0ee0e0...
+.0eeeeee0...
+..0e00e0....
+..0ccccc0...
+0ee02ccc0...
+.00.0ccc0...
+...0cccc0...
+...0c0cc0...
+..0880.0880.
+..0880.0880.
+..0aa0.0aa0.
+..0000.0000.
 ............
-..00000000..
-.0edddddd0..
-.0d0dd0dd0..
-.0ddddddd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-..0880880...
-..0880880...
-..0880880...
-..0ee0ee0...
-...00.00....
 `
 }
 
 function imgZombieB(): Image {
     return img`
 ............
+..000000....
+.0eeeeee0...
+.0e0ee0e0...
+.0eeeeee0...
+..0e00e0....
+..0ccccc0...
+...02ccc0...
+0ee00ccc0...
+...0cccc0...
+...0c0cc0...
+...08800880.
+...08800880.
+...0aa00aa0.
+...00000000.
 ............
-..00000000..
-.0edddddd0..
-.0d0dd0dd0..
-.0ddddddd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-...08800....
-...088880...
-...088880...
-...0eeee0...
-....0000....
 `
 }
 
@@ -332,20 +335,20 @@ function imgConeA(): Image {
     return img`
 ....0440....
 ...044440...
-...044440...
+...042440...
 ..04444440..
-.00e444400..
-.0d0dd0dd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-..0880880...
-..0880880...
-..0880880...
-..0ee0ee0...
-...00.00....
+.0eeeeeee0..
+.0e0ee0e0...
+.0ee00ee0...
+0ee02ccc0...
+.00.0ccc0...
+...0cccc0...
+...0c0cc0...
+..0880.0880.
+..0880.0880.
+..0aa0.0aa0.
+..0000.0000.
+............
 `
 }
 
@@ -353,134 +356,134 @@ function imgConeB(): Image {
     return img`
 ....0440....
 ...044440...
-...044440...
+...042440...
 ..04444440..
-.00e444400..
-.0d0dd0dd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-...08800....
-...088880...
-...088880...
-...0eeee0...
-....0000....
+.0eeeeeee0..
+.0e0ee0e0...
+.0ee00ee0...
+...02ccc0...
+0ee00ccc0...
+...0cccc0...
+...0c0cc0...
+...08800880.
+...08800880.
+...0aa00aa0.
+...00000000.
+............
 `
 }
 
 function imgBucketA(): Image {
     return img`
-..01111110..
-.0111111d0..
-.0111111d0..
-.000000000..
-.0d0dd0dd0..
-.0ddddddd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-..0880880...
-..0880880...
-..0880880...
-..0ee0ee0...
-...00.00....
+..0bbbbbb0..
+.0b1bbbbc0..
+.0bbbbbbc0..
+.0bbbbbbc0..
+.0ccccccc0..
+.0eeeeeee0..
+.0e0ee0e0...
+.0ee00ee0...
+0ee02ccc0...
+.00.0c0c0...
+....0cc0....
+..0880.0880.
+..0880.0880.
+..0aa0.0aa0.
+..0000.0000.
+............
 `
 }
 
 function imgBucketB(): Image {
     return img`
-..01111110..
-.0111111d0..
-.0111111d0..
-.000000000..
-.0d0dd0dd0..
-.0ddddddd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-...08800....
-...088880...
-...088880...
-...0eeee0...
-....0000....
+..0bbbbbb0..
+.0b1bbbbc0..
+.0bbbbbbc0..
+.0bbbbbbc0..
+.0ccccccc0..
+.0eeeeeee0..
+.0e0ee0e0...
+.0ee00ee0...
+...02ccc0...
+0ee00c0c0...
+....0cc0....
+...08800880.
+...08800880.
+...0aa00aa0.
+...00000000.
+............
 `
 }
 
 function imgFlagA(): Image {
     return img`
-2222200.....
-2222200.....
-2212200.....
-2222200.....
-..00000000..
-.0edddddd0..
-.0d0dd0dd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-..0880880...
-..0880880...
-..0ee0ee0...
-...00.00....
+33333a......
+33133a......
+33333a......
+.3333a......
+.0eeeeeee0..
+.0e0ee0e0...
+.0ee00ee0...
+0ee02ccc0...
+.00.0ccc0...
+...0cccc0...
+...0c0cc0...
+..0880.0880.
+..0880.0880.
+..0aa0.0aa0.
+..0000.0000.
+............
 `
 }
 
 function imgFlagB(): Image {
     return img`
-2222200.....
-2222200.....
-2212200.....
-2222200.....
-..00000000..
-.0edddddd0..
-.0d0dd0dd0..
-0bb2bbbb0...
-dbab2bbb0...
-debb2bab0...
-00bbabbb0...
-..0bb0bb0...
-...08800....
-...088880...
-...0eeee0...
-....0000....
+33333a......
+33133a......
+33333a......
+.3333a......
+.0eeeeeee0..
+.0e0ee0e0...
+.0ee00ee0...
+...02ccc0...
+0ee00ccc0...
+...0cccc0...
+...0c0cc0...
+...08800880.
+...08800880.
+...0aa00aa0.
+...00000000.
+............
 `
 }
 
 function imgZombieFrozen(): Image {
     return img`
 ............
+..000000....
+.0666660....
+.06066060...
+.0666660....
+..060060....
+..0888880...
+066028880...
+.00.08880...
+...088880...
+...080880...
+..0880.0880.
+..0880.0880.
+..0990.0990.
+..0000.0000.
 ............
-..09999990..
-.098999990..
-.090990990..
-.099999990..
-099899990...
-998999990...
-099989990...
-009989990...
-..0990990...
-..0880880...
-..0880880...
-..0880880...
-..0ee0ee0...
-...00.00....
 `
 }
 
 function imgMower(): Image {
     return img`
 ......11..
-.....1d0..
-.02222220.
-02122222d0
+.....1c0..
+.03333330.
+03133333c0
 .00000000.
 .0.0..0.0.
 `
@@ -489,9 +492,9 @@ function imgMower(): Image {
 function pkSunflower(): Image {
     return img`
 .5.5.5
-55e555
-.5e0e5
-.5eee5
+55a555
+.5a0a5
+.5aaa5
 ..77..
 .7..7.
 `
@@ -502,7 +505,7 @@ function pkPeashooter(): Image {
 ..000.
 .07770
 071770
-077770
+077720
 .0770.
 ..7...
 `
@@ -511,21 +514,21 @@ function pkPeashooter(): Image {
 function pkSnowpea(): Image {
     return img`
 ..000.
-.09990
-091990
-099990
-.0990.
-..9...
+.06660
+061660
+066680
+.0660.
+..6...
 `
 }
 
 function pkWallnut(): Image {
     return img`
 .0000.
-0eeee0
-0e0e0e
-0eeee0
-0e00e0
+0aaaa0
+0a0a0a
+0aaaa0
+0a00a0
 .0000.
 `
 }
@@ -534,32 +537,32 @@ function pkCherry(): Image {
     return img`
 ..7...
 .7.7..
-22.22.
-21.212
-22.22.
-.2.2..
+33.33.
+31.313
+33.33.
+.3.3..
 `
 }
 
 function pkShovel(): Image {
     return img`
-....1d
-...1d.
-..1d..
-.1d...
-1d....
-e.....
+....1b
+...1b.
+..1b..
+.1b...
+1b....
+a.....
 `
 }
 
 function pkFlag(): Image {
     return img`
-2222e.
-2222e.
-2122e.
-2222e.
-....e.
-....e.
+3333a.
+3133a.
+3333a.
+.333a.
+....a.
+....a.
 `
 }
 
@@ -586,6 +589,7 @@ function plantImage(type: SeedPacket): Image {
     if (type == SeedPacket.Snowpea) return imgSnowpea()
     return imgCherryA()
 }
+
 // ---------- background ----------
 function drawBackground() {
     let bg = image.create(scene.screenWidth(), scene.screenHeight())
@@ -599,9 +603,8 @@ function drawBackground() {
 
 
 function drawLawn(bg: Image) {
-    // TRUE-GREEN two-tone lawn. The Arcade palette has no dark green and
-    // index 6 is TEAL (cyan), so dark tiles = light green + deterministic
-    // black dither (reads as shaded grass, never water).
+    // TRUE PvZ checkerboard lawn: solid green tiles alternating with
+    // green shaded by a black dither (reads as mown shadow, never water).
     for (let r = -1; r <= ROWS; r++) {
         for (let c = -1; c <= COLS; c++) {
             let x = GRID_X + c * CELL
@@ -617,31 +620,41 @@ function drawLawn(bg: Image) {
                 }
             }
             if (inside) {
-                // tile depth: sparse dark edge on right/bottom of light tiles
+                // tile depth: dark-green edge on right/bottom of light tiles
                 if (light) {
                     for (let i = 0; i < CELL; i += 2) {
-                        bpx(bg, x + CELL - 1, y + i, 0)
-                        bpx(bg, x + i, y + CELL - 1, 0)
+                        bpx(bg, x + CELL - 1, y + i, 15)
+                        bpx(bg, x + i, y + CELL - 1, 15)
                     }
                 }
                 // grass tufts (deterministic pseudo-random, varied)
                 let seed = (r * 7 + c * 13) % 7
-                if (seed == 0) { bpx(bg, x + 3, y + 4, 0); bpx(bg, x + 4, y + 3, 0); bpx(bg, x + 10, y + 9, 0); bpx(bg, x + 11, y + 8, 0) }
-                if (seed == 1) { bpx(bg, x + 6, y + 11, 0); bpx(bg, x + 7, y + 10, 0); bpx(bg, x + 12, y + 3, 0); bpx(bg, x + 2, y + 7, 0) }
-                if (seed == 2) { bpx(bg, x + 2, y + 9, 0); bpx(bg, x + 9, y + 5, 0); bpx(bg, x + 10, y + 12, 0); bpx(bg, x + 13, y + 6, 0) }
-                if (seed == 3) { bpx(bg, x + 5, y + 7, 0); bpx(bg, x + 11, y + 12, 0); bpx(bg, x + 3, y + 13, 0) }
-                if (seed == 4) { bpx(bg, x + 8, y + 2, 0); bpx(bg, x + 4, y + 8, 0); bpx(bg, x + 12, y + 7, 0); bpx(bg, x + 6, y + 13, 0) }
-                if (seed == 5) { bpx(bg, x + 11, y + 4, 0); bpx(bg, x + 3, y + 11, 0); bpx(bg, x + 8, y + 8, 0) }
-                if (seed == 6) { bpx(bg, x + 4, y + 10, 0); bpx(bg, x + 5, y + 9, 0); bpx(bg, x + 11, y + 5, 0); bpx(bg, x + 12, y + 4, 0) }
-                // tiny wildflowers on some tiles
-                if (seed == 2 && (r + c) % 3 == 0) { bpx(bg, x + 6, y + 5, 1); bpx(bg, x + 5, y + 6, 5); bpx(bg, x + 7, y + 6, 5); bpx(bg, x + 6, y + 7, 5) }
-                if (seed == 5 && (r + c) % 4 == 1) { bpx(bg, x + 11, y + 10, 1); bpx(bg, x + 10, y + 11, 3); bpx(bg, x + 12, y + 11, 3); bpx(bg, x + 11, y + 12, 3) }
+                if (seed == 0) { bpx(bg, x + 3, y + 4, 15); bpx(bg, x + 4, y + 3, 15); bpx(bg, x + 10, y + 9, 15); bpx(bg, x + 11, y + 8, 15) }
+                if (seed == 1) { bpx(bg, x + 6, y + 11, 15); bpx(bg, x + 7, y + 10, 15); bpx(bg, x + 12, y + 3, 15); bpx(bg, x + 2, y + 7, 15) }
+                if (seed == 2) { bpx(bg, x + 2, y + 9, 15); bpx(bg, x + 9, y + 5, 15); bpx(bg, x + 10, y + 12, 15); bpx(bg, x + 13, y + 6, 15) }
+                if (seed == 3) { bpx(bg, x + 5, y + 7, 15); bpx(bg, x + 11, y + 12, 15); bpx(bg, x + 3, y + 13, 15) }
+                if (seed == 4) { bpx(bg, x + 8, y + 2, 15); bpx(bg, x + 4, y + 8, 15); bpx(bg, x + 12, y + 7, 15); bpx(bg, x + 6, y + 13, 15) }
+                if (seed == 5) { bpx(bg, x + 11, y + 4, 15); bpx(bg, x + 3, y + 11, 15); bpx(bg, x + 8, y + 8, 15) }
+                if (seed == 6) { bpx(bg, x + 4, y + 10, 15); bpx(bg, x + 5, y + 9, 15); bpx(bg, x + 11, y + 5, 15); bpx(bg, x + 12, y + 4, 15) }
+                // little flower beds on some tiles (white daisy / pink tulip)
+                if (seed == 2 && (r + c) % 3 == 0) {
+                    bpx(bg, x + 6, y + 5, 5)
+                    bpx(bg, x + 5, y + 5, 1); bpx(bg, x + 7, y + 5, 1)
+                    bpx(bg, x + 6, y + 4, 1); bpx(bg, x + 6, y + 6, 1)
+                    bpx(bg, x + 6, y + 7, 15)
+                }
+                if (seed == 5 && (r + c) % 4 == 1) {
+                    bpx(bg, x + 11, y + 10, 5)
+                    bpx(bg, x + 10, y + 10, 13); bpx(bg, x + 12, y + 10, 13)
+                    bpx(bg, x + 11, y + 9, 13); bpx(bg, x + 11, y + 11, 13)
+                    bpx(bg, x + 11, y + 12, 15)
+                }
             }
         }
     }
-    // leafy hedge border: dark outline + green inner with leaf dots
+    // leafy hedge border: dark outline + dark-green inner with leaf dots
     bg.drawRect(GRID_X - 2, GRID_Y - 2, COLS * CELL + 4, ROWS * CELL + 4, 0)
-    bg.drawRect(GRID_X - 1, GRID_Y - 1, COLS * CELL + 2, ROWS * CELL + 2, 7)
+    bg.drawRect(GRID_X - 1, GRID_Y - 1, COLS * CELL + 2, ROWS * CELL + 2, 15)
     for (let x = GRID_X - 2; x < GRID_X + COLS * CELL + 2; x += 3) {
         bpx(bg, x, GRID_Y - 2, 7); bpx(bg, x + 1, GRID_Y + ROWS * CELL + 1, 7)
     }
@@ -649,14 +662,28 @@ function drawLawn(bg: Image) {
         bpx(bg, GRID_X - 2, y, 7); bpx(bg, GRID_X + COLS * CELL + 1, y + 1, 7)
     }
     // right-side dirt strip + tombstones (zombie spawn graveyard)
-    bg.fillRect(GRID_X + COLS * CELL + 2, GRID_Y - 2, 6, ROWS * CELL + 4, 0)
+    bg.fillRect(GRID_X + COLS * CELL + 2, GRID_Y - 2, 6, ROWS * CELL + 4, 10)
+    bpx(bg, GRID_X + COLS * CELL + 3, GRID_Y + 6, 0)
+    bpx(bg, GRID_X + COLS * CELL + 5, GRID_Y + 26, 0)
+    bpx(bg, GRID_X + COLS * CELL + 4, GRID_Y + 50, 0)
+    bpx(bg, GRID_X + COLS * CELL + 3, GRID_Y + 66, 0)
+    // grass blades poking through the dirt
     bpx(bg, GRID_X + COLS * CELL + 3, GRID_Y + 10, 7)
     bpx(bg, GRID_X + COLS * CELL + 5, GRID_Y + 30, 7)
     bpx(bg, GRID_X + COLS * CELL + 4, GRID_Y + 55, 7)
-    bg.fillRect(GRID_X + COLS * CELL + 3, GRID_Y + 18, 3, 4, 13)
-    bg.drawLine(GRID_X + COLS * CELL + 3, GRID_Y + 18, GRID_X + COLS * CELL + 5, GRID_Y + 18, 1)
-    bg.fillRect(GRID_X + COLS * CELL + 3, GRID_Y + 44, 3, 4, 13)
-    bg.drawLine(GRID_X + COLS * CELL + 3, GRID_Y + 44, GRID_X + COLS * CELL + 5, GRID_Y + 44, 1)
+    // tombstones: gray slab, rounded top, crack, base shadow
+    bg.fillRect(GRID_X + COLS * CELL + 3, GRID_Y + 18, 3, 4, 12)
+    bpx(bg, GRID_X + COLS * CELL + 3, GRID_Y + 17, 12)
+    bpx(bg, GRID_X + COLS * CELL + 4, GRID_Y + 17, 11)
+    bpx(bg, GRID_X + COLS * CELL + 5, GRID_Y + 17, 12)
+    bpx(bg, GRID_X + COLS * CELL + 4, GRID_Y + 19, 0)
+    bpx(bg, GRID_X + COLS * CELL + 3, GRID_Y + 22, 0)
+    bg.fillRect(GRID_X + COLS * CELL + 3, GRID_Y + 44, 3, 4, 12)
+    bpx(bg, GRID_X + COLS * CELL + 3, GRID_Y + 43, 12)
+    bpx(bg, GRID_X + COLS * CELL + 4, GRID_Y + 43, 11)
+    bpx(bg, GRID_X + COLS * CELL + 5, GRID_Y + 43, 12)
+    bpx(bg, GRID_X + COLS * CELL + 5, GRID_Y + 45, 0)
+    bpx(bg, GRID_X + COLS * CELL + 4, GRID_Y + 48, 0)
 }
 
 
@@ -667,57 +694,63 @@ function drawHouseStrip(bg: Image) {
         bg.drawLine(0, y, GRID_X - 1, y, 0)
         let off = ((y / 4) % 2 == 0) ? 0 : 4
         for (let x = off; x < GRID_X; x += 8) bg.drawLine(x, y, x, y + 3, 0)
-        // subtle brick shading
-        bpx(bg, 1, y + 1, 12)
-        bpx(bg, 8, y + 2, 12)
+        // subtle brick highlight
+        bpx(bg, 1, y + 1, 3)
+        bpx(bg, 8, y + 2, 3)
     }
     // roof eave overhang at top of strip
     bg.fillRect(0, GRID_Y, GRID_X, 3, 0)
     bg.drawLine(0, GRID_Y + 3, GRID_X - 1, GRID_Y + 3, 4)
-    // window: warm lit glass, white frame, mullions, shutters
-    bg.fillRect(1, GRID_Y + 8, 8, 8, 8)
+    // window: warm lit glass, white frame, mullions, brown shutters
+    bg.fillRect(1, GRID_Y + 8, 8, 8, 0)
     bg.fillRect(2, GRID_Y + 9, 6, 6, 5)
     bg.drawRect(2, GRID_Y + 9, 6, 6, 1)
     bg.drawLine(5, GRID_Y + 9, 5, GRID_Y + 14, 1)
     bg.drawLine(2, GRID_Y + 12, 7, GRID_Y + 12, 1)
     bpx(bg, 3, GRID_Y + 10, 4)
+    for (let yy = GRID_Y + 9; yy < GRID_Y + 15; yy++) {
+        bpx(bg, 0, yy, 10)
+        bpx(bg, 9, yy, 10)
+    }
     // door with panels + knob + step
-    bg.fillRect(2, GRID_Y + 30, 6, 14, 14)
+    bg.fillRect(2, GRID_Y + 30, 6, 14, 10)
     bg.drawRect(2, GRID_Y + 30, 6, 14, 0)
-    bg.drawRect(3, GRID_Y + 32, 4, 4, 13)
-    bg.drawRect(3, GRID_Y + 38, 4, 4, 13)
+    bg.drawRect(3, GRID_Y + 32, 4, 4, 2)
+    bg.drawRect(3, GRID_Y + 38, 4, 4, 2)
     bpx(bg, 6, GRID_Y + 37, 5)
-    bg.fillRect(1, GRID_Y + 44, 8, 2, 13)
+    bg.fillRect(1, GRID_Y + 44, 8, 2, 12)
     // small garden path at bottom of strip
-    bg.fillRect(1, GRID_Y + ROWS * CELL - 6, 8, 6, 4)
-    bpx(bg, 3, GRID_Y + ROWS * CELL - 4, 14)
-    bpx(bg, 6, GRID_Y + ROWS * CELL - 2, 14)
+    bg.fillRect(1, GRID_Y + ROWS * CELL - 6, 8, 6, 14)
+    bpx(bg, 3, GRID_Y + ROWS * CELL - 4, 0)
+    bpx(bg, 6, GRID_Y + ROWS * CELL - 2, 0)
+    bpx(bg, 2, GRID_Y + ROWS * CELL - 1, 0)
 }
 
 
 function drawSeedBar(bg: Image) {
-    // brown seed bar with plank seams (PvZ style)
-    bg.fillRect(0, 0, bg.width, TOP_BAR_H, 14)
-    bg.drawLine(0, 0, bg.width - 1, 0, 4)
+    // brown wooden seed bar with plank seams (PvZ style)
+    bg.fillRect(0, 0, bg.width, TOP_BAR_H, 10)
+    bg.drawLine(0, 0, bg.width - 1, 0, 0)
     for (let x = 20; x < bg.width; x += 26) bg.drawLine(x, 2, x, TOP_BAR_H - 1, 0)
     // wood grain flecks
-    bpx(bg, 8, 12, 4); bpx(bg, 45, 8, 4); bpx(bg, 90, 22, 4); bpx(bg, 130, 10, 4)
+    bpx(bg, 8, 12, 2); bpx(bg, 45, 8, 2); bpx(bg, 90, 22, 2); bpx(bg, 130, 10, 2)
+    bpx(bg, 60, 24, 2); bpx(bg, 110, 6, 2)
     bg.drawLine(0, TOP_BAR_H - 1, bg.width - 1, TOP_BAR_H - 1, 0)
     // sun bank: white card, gold rim, sun icon + count
     bg.fillRect(2, 2, SUN_PANEL_W - 4, TOP_BAR_H - 4, 1)
     bg.fillRect(1, 3, SUN_PANEL_W - 2, TOP_BAR_H - 6, 1)
-    bg.drawRect(1, 2, SUN_PANEL_W - 2, TOP_BAR_H - 4, 4)
+    bg.drawRect(1, 2, SUN_PANEL_W - 2, TOP_BAR_H - 4, 0)
     bg.drawRect(0, 1, SUN_PANEL_W - 1, TOP_BAR_H - 2, 5)
     bg.drawTransparentImage(imgSun(), 3, 2)
     bg.print("" + sun, 4, 16, 0, image.font5)
-    // seed packets: tan PvZ-style cards, portrait on top, cost on tan strip
+    // seed packets: parchment cards, portrait on top, tan cost strip
     for (let i = 0; i < PACKET_COUNT; i++) {
         let px = PACKET_X0 + i * PACKET_W
         let lift = (i == selectedPacket) ? 1 : 0
         let py = 2 - lift
         bg.fillRect(px + 1, py + 1, PACKET_W - 4, TOP_BAR_H - 4, 1)
         bg.fillRect(px, py + 2, PACKET_W - 2, TOP_BAR_H - 6, 1)
-        bg.fillRect(px + 1, py + TOP_BAR_H - 11, PACKET_W - 4, 6, 13)
+        bg.fillRect(px + 1, py + TOP_BAR_H - 11, PACKET_W - 4, 6, 14)
         bg.drawRect(px, py, PACKET_W - 2, TOP_BAR_H - 4, 0)
         bg.drawTransparentImage(packetIcon(i as SeedPacket), px + 6, py + 4)
         bg.print("" + PACKET_COST[i], px + 2, py + 17, 0, image.font5)
@@ -746,8 +779,9 @@ function drawSeedBar(bg: Image) {
 function drawProgressBar(bg: Image) {
     let barY = GRID_Y + ROWS * CELL + 5
     bg.fillRect(0, GRID_Y + ROWS * CELL + 2, bg.width, bg.height - (GRID_Y + ROWS * CELL + 2), 0)
-    // framed track with inner shadow
-    bg.drawRect(3, barY - 1, 126, 8, 14)
+    // wooden framed track with outer shadow
+    bg.drawRect(2, barY - 2, 128, 10, 0)
+    bg.drawRect(3, barY - 1, 126, 8, 10)
     bg.fillRect(4, barY, 124, 6, 0)
     let prog = totalPlanned > 0 ? killedTotal / totalPlanned : 0
     if (prog > 1) prog = 1
@@ -755,23 +789,25 @@ function drawProgressBar(bg: Image) {
     if (fw > 0) {
         bg.fillRect(4, barY, fw, 6, 7)
         bg.drawLine(4, barY, 4 + fw - 1, barY, 5)
-        bg.drawLine(4, barY + 5, 4 + fw - 1, barY + 5, 0)
+        bg.drawLine(4, barY + 5, 4 + fw - 1, barY + 5, 15)
     }
     // zombie-head marker at the end
     let mx = 4 + Math.round(124 * 0.96)
-    bg.fillRect(mx, barY - 5, 7, 7, 13)
+    bg.fillRect(mx, barY - 5, 7, 7, 14)
     bg.drawRect(mx, barY - 5, 7, 7, 0)
     bpx(bg, mx + 1, barY - 3, 0); bpx(bg, mx + 4, barY - 3, 0)
     bpx(bg, mx + 2, barY - 1, 0); bpx(bg, mx + 3, barY - 1, 0); bpx(bg, mx + 4, barY - 1, 0)
     // flag milestones at 25/50/75%
-    for (let f = 1; f <= 3; f++) {
-        let fx2 = 4 + Math.round(124 * f / 4)
-        bg.drawLine(fx2, barY - 1, fx2, barY + 6, 4)
+    for (let m = 1; m <= 3; m++) {
+        let fx2 = 4 + Math.round(124 * m / 4)
+        bg.drawLine(fx2, barY - 1, fx2, barY + 6, 1)
+        bpx(bg, fx2 + 1, barY - 1, 3); bpx(bg, fx2 + 2, barY - 1, 3)
     }
     bg.drawTransparentImage(pkFlag(), 4 + Math.round(124 * 0.99), barY - 7)
     // wave counter
     bg.print("W" + wave + "/" + TOTAL_WAVES, 134, barY, 1, image.font5)
 }
+
 
 function bpx(bg: Image, x: number, y: number, c: number) { bg.fillRect(x, y, 1, 1, c) }
 function bpxScreen(x: number, y: number, c: number) { screen.fillRect(x, y, 1, 1, c) }
@@ -877,24 +913,35 @@ function showTitle() {
     bg.fill(0)
     drawLawn(bg)
     drawHouseStrip(bg)
-    bg.fillRect(0, 0, bg.width, TOP_BAR_H, 14)
+    // wooden seed-bar strip across the top with suns
+    bg.fillRect(0, 0, bg.width, TOP_BAR_H, 10)
     bg.drawLine(0, 1, bg.width - 1, 1, 4)
     bg.drawLine(0, TOP_BAR_H - 1, bg.width - 1, TOP_BAR_H - 1, 0)
-    // wooden title plaque over the lawn
-    bg.fillRect(26, 36, 108, 34, 14)
-    bg.drawRect(26, 36, 108, 34, 0)
-    bg.drawRect(27, 37, 106, 32, 4)
-    bpx(bg, 29, 39, 5); bpx(bg, 130, 39, 5); bpx(bg, 29, 66, 5); bpx(bg, 130, 66, 5)
-    bg.print("PLANTS", 44, 42, 0, image.font5)
-    bg.print("PLANTS", 43, 41, 7, image.font5)
-    bg.print("V/S", 68, 52, 0, image.font5)
-    bg.print("V/S", 67, 51, 1, image.font5)
-    bg.print("ZOMBIES", 36, 62, 0, image.font5)
-    bg.print("ZOMBIES", 35, 61, 2, image.font5)
-    bg.drawTransparentImage(imgSunflower(), 30, 78)
-    bg.drawTransparentImage(imgPeashooter(), 62, 78)
-    bg.drawTransparentImage(imgWallnut(), 92, 82)
-    bg.drawTransparentImage(imgZombieA(), 118, 78)
+    for (let x = 20; x < bg.width; x += 26) bg.drawLine(x, 2, x, TOP_BAR_H - 2, 0)
+    bpx(bg, 8, 12, 2); bpx(bg, 45, 8, 2); bpx(bg, 90, 22, 2); bpx(bg, 130, 10, 2)
+    bg.drawTransparentImage(imgSun(), 3, 3)
+    bg.drawTransparentImage(imgSun(), 148, 15)
+    // wooden title plaque: brown board, black rim, gold + maroon trim, rivets
+    bg.fillRect(24, 34, 112, 40, 10)
+    bg.drawRect(24, 34, 112, 40, 0)
+    bg.drawRect(26, 36, 108, 36, 4)
+    bg.drawRect(27, 37, 106, 34, 2)
+    bpx(bg, 28, 38, 5); bpx(bg, 131, 38, 5); bpx(bg, 28, 68, 5); bpx(bg, 131, 68, 5)
+    // logo with drop shadows: green plants, gold VS, gray zombies
+    bg.print("PLANTS", 45, 42, 0, image.font5)
+    bg.print("PLANTS", 44, 41, 7, image.font5)
+    bg.print("VS", 73, 51, 0, image.font5)
+    bg.print("VS", 72, 50, 5, image.font5)
+    bg.print("ZOMBIES", 37, 62, 0, image.font5)
+    bg.print("ZOMBIES", 36, 61, 11, image.font5)
+    // cast lineup on the lawn
+    bg.drawTransparentImage(imgSunflower(), 26, 78)
+    bg.drawTransparentImage(imgPeashooter(), 52, 78)
+    bg.drawTransparentImage(imgWallnut(), 78, 79)
+    bg.drawTransparentImage(imgCherryA(), 104, 79)
+    bg.drawTransparentImage(imgZombieA(), 132, 78)
+    // prompt
+    bg.print("PRESS A TO PLAY", 50, 112, 1, image.font5)
     scene.setBackgroundImage(bg)
 }
 
@@ -905,20 +952,32 @@ function showEnd(won: boolean) {
     destroyAllOfKind(kindMower)
     let bg = image.create(scene.screenWidth(), scene.screenHeight())
     bg.fill(0)
-    bg.drawRect(2, 2, bg.width - 4, bg.height - 4, 14)
-    bg.drawRect(3, 3, bg.width - 6, bg.height - 6, 4)
+    // layered frame: gold rim, wood band, black core, corner rivets
+    bg.drawRect(1, 1, bg.width - 2, bg.height - 2, 5)
+    bg.drawRect(2, 2, bg.width - 4, bg.height - 4, 10)
     bg.drawRect(4, 4, bg.width - 8, bg.height - 8, 0)
+    bpx(bg, 6, 6, 5); bpx(bg, 153, 6, 5); bpx(bg, 6, 113, 5); bpx(bg, 153, 113, 5)
     if (won) {
-        bg.print("YOU WIN!", 44, 38, 7, image.font5)
-        bg.print("LAWN SAVED", 40, 52, 1, image.font5)
-        bg.drawTransparentImage(imgSunflower(), 30, 68)
-        bg.drawTransparentImage(imgPeashooter(), 60, 68)
-        bg.drawTransparentImage(imgWallnut(), 92, 70)
+        bg.drawTransparentImage(imgSun(), 8, 8)
+        bg.drawTransparentImage(imgSun(), 143, 8)
+        bg.print("YOU WIN!", 46, 34, 0, image.font5)
+        bg.print("YOU WIN!", 45, 33, 5, image.font5)
+        bg.print("LAWN SAVED", 42, 46, 0, image.font5)
+        bg.print("LAWN SAVED", 41, 45, 7, image.font5)
+        bg.drawTransparentImage(imgSunflower(), 28, 62)
+        bg.drawTransparentImage(imgPeashooter(), 56, 62)
+        bg.drawTransparentImage(imgWallnut(), 84, 63)
+        bg.drawTransparentImage(imgCherryA(), 112, 63)
     } else {
-        bg.print("ZOMBIES ATE", 30, 40, 2, image.font5)
-        bg.print("YOUR BRAINS", 34, 52, 2, image.font5)
-        bg.drawTransparentImage(imgZombieA(), 72, 68)
+        bg.print("ZOMBIES ATE", 32, 34, 0, image.font5)
+        bg.print("ZOMBIES ATE", 31, 33, 3, image.font5)
+        bg.print("YOUR BRAINS", 34, 46, 0, image.font5)
+        bg.print("YOUR BRAINS", 33, 45, 3, image.font5)
+        bg.drawTransparentImage(imgZombieA(), 40, 62)
+        bg.drawTransparentImage(imgConeA(), 70, 62)
+        bg.drawTransparentImage(imgBucketA(), 100, 62)
     }
+    bg.print("PRESS A", 62, 96, 1, image.font5)
     scene.setBackgroundImage(bg)
 }
 
@@ -1218,11 +1277,18 @@ game.onUpdate(function update() {
 // cursor + effects + banner on shade layer
 game.onShade(function () {
     if (state == GState.Playing || state == GState.Banner) {
+        // blinking white corner brackets around the selected tile
         if ((Math.floor(frameTick / 15)) % 2 == 0) {
             let x = GRID_X + cursorCol * CELL
             let y = GRID_Y + cursorRow * CELL
-            screen.drawRect(x, y, CELL, CELL, 1)
-            screen.drawRect(x + 1, y + 1, CELL - 2, CELL - 2, 0)
+            screen.drawLine(x, y, x + 3, y, 1)
+            screen.drawLine(x, y, x, y + 3, 1)
+            screen.drawLine(x + CELL - 4, y, x + CELL - 1, y, 1)
+            screen.drawLine(x + CELL - 1, y, x + CELL - 1, y + 3, 1)
+            screen.drawLine(x, y + CELL - 1, x + 3, y + CELL - 1, 1)
+            screen.drawLine(x, y + CELL - 4, x, y + CELL - 1, 1)
+            screen.drawLine(x + CELL - 4, y + CELL - 1, x + CELL - 1, y + CELL - 1, 1)
+            screen.drawLine(x + CELL - 1, y + CELL - 4, x + CELL - 1, y + CELL - 1, 1)
         }
         for (let i = fxList.length - 1; i >= 0; i--) {
             let fx = fxList[i]
@@ -1230,37 +1296,39 @@ game.onShade(function () {
             let prog = 1 - (fx.life / fx.max)
             let k = fx.kind as number
             if (k == 0) {
-                // cherry bomb: expanding fire rings + sparks
+                // cherry bomb: white-hot core, fire rings, smoke, sparks
                 let rad = Math.round(3 + prog * 14)
                 screen.drawCircle(fx.x, fx.y, rad, 4)
-                if (prog > 0.25) screen.drawCircle(fx.x, fx.y, Math.max(1, rad - 4), 2)
-                if (prog > 0.5) screen.drawCircle(fx.x, fx.y, Math.max(1, rad - 8), 5)
+                if (prog > 0.15) screen.drawCircle(fx.x, fx.y, Math.max(1, rad - 3), 5)
+                if (prog > 0.3) screen.drawCircle(fx.x, fx.y, Math.max(1, rad - 6), 2)
+                if (prog < 0.4) screen.drawCircle(fx.x, fx.y, Math.max(1, rad - 9), 1)
                 if (prog > 0.15 && prog < 0.8) {
-                    screen.fillRect(fx.x - 10, fx.y - 6, 2, 2, 5)
-                    screen.fillRect(fx.x + 9, fx.y + 5, 2, 2, 5)
-                    screen.fillRect(fx.x + 8, fx.y - 8, 2, 2, 4)
+                    screen.fillRect(fx.x - 10, fx.y - 6, 2, 2, 12)
+                    screen.fillRect(fx.x + 9, fx.y + 5, 2, 2, 12)
+                    screen.fillRect(fx.x + 8, fx.y - 8, 2, 2, 5)
                     screen.fillRect(fx.x - 9, fx.y + 7, 2, 2, 4)
                 }
             } else if (k == 1) {
-                // pea splash: green droplets
+                // pea splash: green burst + white droplets
                 let rad = Math.round(1 + prog * 6)
                 screen.drawCircle(fx.x, fx.y, rad, 7)
                 if (prog > 0.3) {
-                    screen.fillRect(fx.x - 3 - Math.round(prog * 4), fx.y - 2, 1, 1, 5)
-                    screen.fillRect(fx.x + 3 + Math.round(prog * 4), fx.y + 1, 1, 1, 5)
+                    screen.fillRect(fx.x - 3 - Math.round(prog * 4), fx.y - 2, 1, 1, 1)
+                    screen.fillRect(fx.x + 3 + Math.round(prog * 4), fx.y + 1, 1, 1, 1)
                     screen.fillRect(fx.x, fx.y - 3 - Math.round(prog * 3), 1, 1, 7)
                 }
             } else if (k == 2) {
-                // ice burst: cyan shards
+                // ice burst: teal shards + white snow sparkles
                 let rad = Math.round(1 + prog * 6)
-                screen.drawCircle(fx.x, fx.y, rad, 9)
+                screen.drawCircle(fx.x, fx.y, rad, 6)
                 if (prog > 0.3) {
                     screen.fillRect(fx.x - 4, fx.y - 4, 1, 2, 1)
                     screen.fillRect(fx.x + 4, fx.y + 2, 1, 2, 1)
                     screen.fillRect(fx.x - 1, fx.y + 4, 2, 1, 1)
+                    screen.fillRect(fx.x + 1, fx.y - 5, 1, 1, 6)
                 }
             } else if (k == 3) {
-                // sun sparkle: rising golden rays
+                // sun sparkle: rising golden rays + white glints
                 if (prog < 0.85) {
                     let dy = Math.round(prog * 8)
                     screen.fillRect(fx.x - 5, fx.y - dy, 2, 2, 5)
@@ -1270,11 +1338,11 @@ game.onShade(function () {
                     bpxScreen(fx.x - 3, fx.y - dy + 2, 1)
                 }
             } else {
-                // zombie poof: grey smoke puffs
+                // zombie poof: gray smoke puffs + bone-white flash
                 let rad = Math.round(2 + prog * 7)
-                screen.drawCircle(fx.x - 2, fx.y - 1, rad, 13)
-                screen.drawCircle(fx.x + 3, fx.y + 1, Math.max(1, rad - 2), 13)
-                if (prog > 0.4) screen.drawCircle(fx.x, fx.y - 3, Math.max(1, rad - 4), 7)
+                screen.drawCircle(fx.x - 2, fx.y - 1, rad, 12)
+                screen.drawCircle(fx.x + 3, fx.y + 1, Math.max(1, rad - 2), 11)
+                if (prog > 0.4) screen.drawCircle(fx.x, fx.y - 3, Math.max(1, rad - 4), 1)
             }
             if (fx.life <= 0) fxList.splice(i, 1)
         }
@@ -1283,13 +1351,13 @@ game.onShade(function () {
             let bx = 80 - bw / 2
             screen.fillRect(bx + 2, 50, bw, 20, 0)
             screen.fillRect(bx, 48, bw, 20, 10)
-            screen.drawRect(bx, 48, bw, 20, 5)
-            screen.drawRect(bx + 1, 49, bw - 2, 18, 4)
+            screen.drawRect(bx, 48, bw, 20, 0)
+            screen.drawRect(bx + 1, 49, bw - 2, 18, 5)
             screen.fillRect(bx + 1, 49, 2, 2, 5)
             screen.fillRect(bx + bw - 3, 49, 2, 2, 5)
             screen.fillRect(bx + 1, 64, 2, 2, 5)
             screen.fillRect(bx + bw - 3, 64, 2, 2, 5)
-            let tcol = (bannerText.indexOf("HUGE") >= 0) ? 2 : 5
+            let tcol = (bannerText.indexOf("HUGE") >= 0) ? 3 : 5
             screen.print(bannerText, 82 - bannerText.length * 2, 56, 0, image.font5)
             screen.print(bannerText, 81 - bannerText.length * 2, 55, tcol, image.font5)
         }
