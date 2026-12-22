@@ -26,7 +26,6 @@ const SUN_VALUE = 25
 const SUNFLOWER_INTERVAL = 260
 const SKY_SUN_MIN = 220
 const SKY_SUN_MAX = 380
-const SUN_LIFE = 900
 const PEA_INTERVAL = 75
 const PEA_SPEED = 60
 const PEA_DMG = 20
@@ -72,8 +71,6 @@ let prevA = false
 let prevB = false
 let bgDirty = true
 let frameTick = 0
-let shakeTimer = 0
-let sunFlash = 0
 
 let fxList: any[] = []
 
@@ -837,8 +834,7 @@ function spawnSun(x: number, y: number, landed: boolean) {
     let s = sprites.create(imgSun(), kindSun)
     s.setPosition(x, y)
     s.data["landed"] = landed
-    s.data["life"] = SUN_LIFE
-    s.data["ty"] = GRID_Y + Math.randomRange(10, ROWS * CELL - 10)
+    s.data["life"] = 520
     if (!landed) s.vy = 26
 }
 
@@ -851,7 +847,6 @@ function spawnZombie(type: number, row: number) {
     z.data["anim"] = 0
     z.data["eat"] = 0
     z.data["frozen"] = 0
-    z.data["flash"] = 0
     if (type == 0) { z.data["hp"] = 100; z.data["speed"] = 4 }
     else if (type == 1) { z.data["hp"] = 200; z.data["speed"] = 4 }
     else if (type == 2) { z.data["hp"] = 340; z.data["speed"] = 3.6 }
@@ -897,9 +892,6 @@ function resetGame() {
     totalPlanned = 0
     zombiesLeftInWave = 0
     skySunTimer = Math.randomRange(40, 120)
-    shakeTimer = 0
-    sunFlash = 0
-    scene.cameraLocation(0, 0)
     fxList = []
     destroyAllOfKind(kindPlant)
     destroyAllOfKind(kindZombie)
@@ -948,9 +940,7 @@ function showTitle() {
     bg.drawTransparentImage(imgWallnut(), 78, 79)
     bg.drawTransparentImage(imgCherryA(), 104, 79)
     bg.drawTransparentImage(imgZombieA(), 132, 78)
-    // controls hint + prompt
-    bg.print("B: CARD  A: PLANT", 34, 100, 0, image.font5)
-    bg.print("B: CARD  A: PLANT", 33, 99, 1, image.font5)
+    // prompt
     bg.print("PRESS A TO PLAY", 50, 112, 1, image.font5)
     scene.setBackgroundImage(bg)
 }
@@ -996,8 +986,6 @@ function tryPlantOrCollect() {
         if (Math.abs(s.x - cursorX()) < 12 && Math.abs(s.y - cursorY()) < 12) {
             sun += SUN_VALUE
             addFx(s.x, s.y, 10, 3)
-            addFx(s.x, s.y, 18, 6)
-            sunFlash = 18
             s.destroy()
             bgDirty = true
             return
@@ -1025,7 +1013,6 @@ function tryPlantOrCollect() {
     p.data["row"] = row
     p.data["type"] = selectedPacket
     p.data["timer"] = 0
-    addFx(p.x, p.y, 12, 5)
     if (selectedPacket == SeedPacket.Wallnut) { p.data["hp"] = 400; p.data["maxhp"] = 400 }
     else if (selectedPacket == SeedPacket.Cherry) { p.data["hp"] = 60; p.data["maxhp"] = 60 }
     else { p.data["hp"] = 100; p.data["maxhp"] = 100 }
@@ -1043,19 +1030,12 @@ function explodeCherry(p: Sprite) {
         }
     }
     addFx(p.x, p.y, 24, 0)
-    shakeTimer = 14
     p.destroy()
 }
 
 // ---------- main loop ----------
 game.onUpdate(function update() {
     frameTick++
-    if (shakeTimer > 0) {
-        shakeTimer--
-        if (shakeTimer > 0) scene.cameraLocation(Math.randomRange(-2, 2), Math.randomRange(-1, 1))
-        else scene.cameraLocation(0, 0)
-    }
-    if (sunFlash > 0) sunFlash--
     let upNow = controller.up.isPressed()
     let downNow = controller.down.isPressed()
     let leftNow = controller.left.isPressed()
@@ -1156,8 +1136,6 @@ game.onUpdate(function update() {
                 for (let z of sprites.allOfKind(kindZombie)) {
                     if (Math.abs(pea.x - z.x) < 7 && Math.abs(pea.y - z.y) < 8) {
                         z.data["hp"] = (z.data["hp"] as number) - (pea.data["dmg"] as number)
-                        z.data["flash"] = 4
-                        if (z.x < 158) z.x += 2
                         if ((pea.data["snow"] as number) == 1) z.data["frozen"] = FREEZE_FRAMES
                         addFx(pea.x, pea.y, 8, ((pea.data["snow"] as number) == 1) ? 2 : 1)
                         pea.destroy()
@@ -1168,7 +1146,6 @@ game.onUpdate(function update() {
 
             // zombies
             for (let z of sprites.allOfKind(kindZombie)) {
-                if ((z.data["flash"] as number) > 0) z.data["flash"]--
                 if ((z.data["frozen"] as number) > 0) {
                     z.data["frozen"] = (z.data["frozen"] as number) - 1
                     z.vx = 0
@@ -1206,13 +1183,7 @@ game.onUpdate(function update() {
                     }
                 }
                 if (!eating) {
-                    let blocked = false
-                    for (let z2 of sprites.allOfKind(kindZombie)) {
-                        if (z2 != z && (z2.data["row"] as number) == (z.data["row"] as number)
-                            && z2.x < z.x && z.x - z2.x < 7) { blocked = true; break }
-                    }
-                    if (blocked) z.vx = 0
-                    else z.vx = -(z.data["speed"] as number)
+                    z.vx = -(z.data["speed"] as number)
                     z.data["eat"] = 0
                     z.data["anim"] = (z.data["anim"] as number) + 1
                     if ((z.data["anim"] as number) >= 16) {
@@ -1266,7 +1237,7 @@ game.onUpdate(function update() {
                     s.setImage(((frameTick / 14) % 2 == 0) ? imgSun() : imgSunAlt())
                 }
                 if ((s.data["landed"] as boolean) == false) {
-                    if (s.y >= (s.data["ty"] as number)) {
+                    if (s.y >= GRID_Y + 8) {
                         s.data["landed"] = true
                         s.vy = 0
                     }
@@ -1306,23 +1277,18 @@ game.onUpdate(function update() {
 // cursor + effects + banner on shade layer
 game.onShade(function () {
     if (state == GState.Playing || state == GState.Banner) {
-        // always-visible corner brackets: black shadow + pulsing white/gold
-        {
+        // blinking white corner brackets around the selected tile
+        if ((Math.floor(frameTick / 15)) % 2 == 0) {
             let x = GRID_X + cursorCol * CELL
             let y = GRID_Y + cursorRow * CELL
-            let cc = ((Math.floor(frameTick / 12)) % 2 == 0) ? 1 : 5
-            for (let pass = 0; pass < 2; pass++) {
-                let col = (pass == 0) ? 0 : cc
-                let ox = pass
-                screen.drawLine(x + ox, y + ox, x + 3 + ox, y + ox, col)
-                screen.drawLine(x + ox, y + ox, x + ox, y + 3 + ox, col)
-                screen.drawLine(x + CELL - 4 + ox, y + ox, x + CELL - 1 + ox, y + ox, col)
-                screen.drawLine(x + CELL - 1 + ox, y + ox, x + CELL - 1 + ox, y + 3 + ox, col)
-                screen.drawLine(x + ox, y + CELL - 1 + ox, x + 3 + ox, y + CELL - 1 + ox, col)
-                screen.drawLine(x + ox, y + CELL - 4 + ox, x + ox, y + CELL - 1 + ox, col)
-                screen.drawLine(x + CELL - 4 + ox, y + CELL - 1 + ox, x + CELL - 1 + ox, y + CELL - 1 + ox, col)
-                screen.drawLine(x + CELL - 1 + ox, y + CELL - 4 + ox, x + CELL - 1 + ox, y + CELL - 1 + ox, col)
-            }
+            screen.drawLine(x, y, x + 3, y, 1)
+            screen.drawLine(x, y, x, y + 3, 1)
+            screen.drawLine(x + CELL - 4, y, x + CELL - 1, y, 1)
+            screen.drawLine(x + CELL - 1, y, x + CELL - 1, y + 3, 1)
+            screen.drawLine(x, y + CELL - 1, x + 3, y + CELL - 1, 1)
+            screen.drawLine(x, y + CELL - 4, x, y + CELL - 1, 1)
+            screen.drawLine(x + CELL - 4, y + CELL - 1, x + CELL - 1, y + CELL - 1, 1)
+            screen.drawLine(x + CELL - 1, y + CELL - 4, x + CELL - 1, y + CELL - 1, 1)
         }
         for (let i = fxList.length - 1; i >= 0; i--) {
             let fx = fxList[i]
@@ -1371,16 +1337,6 @@ game.onShade(function () {
                     bpxScreen(fx.x + 1, fx.y - dy + 1, 1)
                     bpxScreen(fx.x - 3, fx.y - dy + 2, 1)
                 }
-            } else if (k == 5) {
-                // plant placed: quick expanding pop ring
-                let rad = Math.round(2 + prog * 9)
-                screen.drawCircle(fx.x, fx.y, rad, 1)
-                if (prog < 0.6) screen.drawCircle(fx.x, fx.y, Math.max(1, rad - 3), 7)
-            } else if (k == 6) {
-                // sun collected: rising +25 popup
-                let dy = Math.round(prog * 10)
-                screen.print("+25", fx.x - 5, fx.y - dy, 0, image.font5)
-                screen.print("+25", fx.x - 6, fx.y - dy - 1, 5, image.font5)
             } else {
                 // zombie poof: gray smoke puffs + bone-white flash
                 let rad = Math.round(2 + prog * 7)
@@ -1389,17 +1345,6 @@ game.onShade(function () {
                 if (prog > 0.4) screen.drawCircle(fx.x, fx.y - 3, Math.max(1, rad - 4), 1)
             }
             if (fx.life <= 0) fxList.splice(i, 1)
-        }
-        // hit feedback: white/red flash rings on recently-hit zombies
-        for (let z of sprites.allOfKind(kindZombie)) {
-            if ((z.data["flash"] as number) > 0) {
-                screen.drawCircle(z.x, z.y, 8, 1)
-                screen.drawCircle(z.x, z.y, 6, 3)
-            }
-        }
-        // sun counter flash while collecting
-        if (sunFlash > 0) {
-            screen.drawRect(0, 0, SUN_PANEL_W - 1, TOP_BAR_H - 1, 5)
         }
         if (state == GState.Banner) {
             let bw = bannerText.length * 4 + 20
